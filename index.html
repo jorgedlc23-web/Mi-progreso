@@ -18,6 +18,12 @@ button,a{cursor:pointer;touch-action:manipulation}
 #app{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 18px calc(112px + env(safe-area-inset-bottom))}
 h1{font-size:32px;margin:0;letter-spacing:-.8px;font-weight:700}h2{font-size:20px;margin:0 0 12px;letter-spacing:-.3px}
 .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.brand-head{display:flex;align-items:center;gap:11px;min-height:54px}
+.brand-mark{width:48px;height:48px;flex:none;display:grid;place-items:center;border-radius:16px;background:linear-gradient(145deg,#fff,#e3f0e8);box-shadow:0 4px 12px rgba(11,61,46,.10);border:1px solid rgba(31,122,85,.12)}
+.brand-mark svg{width:39px;height:39px;display:block}
+.brand-copy{display:flex;flex-direction:column;gap:1px}
+h1.brand-name{font-family:"Palatino Linotype",Palatino,Georgia,serif;font-size:31px;font-style:italic;font-weight:700;letter-spacing:-1.35px;line-height:1.05;color:var(--g);text-shadow:0 1px 0 rgba(255,255,255,.8)}
+.brand-subtitle{font-size:12px;letter-spacing:.45px;color:var(--mu);font-weight:600}
 .card{background:#fff;border-radius:26px;padding:20px;margin-bottom:16px;box-shadow:var(--sh)}
 .hero{background:linear-gradient(155deg,#082d22,#0b3d2e 45%,#1f7a55);color:#fff;padding:24px}
 .hero .lbl,.hero .w{color:rgba(255,255,255,.72)}
@@ -146,7 +152,7 @@ function ring(p){const c=2*Math.PI*34;return `<svg class="ring" viewBox="0 0 80 
 function homeChart(){const o=cr;cr='d';const s=chart();cr=o;return s}
 function vHome(){
   const e=sorted(),l=e[e.length-1],c=curW(),lost=S.start-c,nx=next(c),p=nx!=null?prog(c,nx):100;
-  return `<div class="top"><div><div class="lbl">Mi Progreso</div><h1>Tu progreso</h1></div></div>
+  return `<div class="top"><div class="brand-head"><div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M8 34C15 20 25 12 40 9" fill="none" stroke="#1f7a55" stroke-width="3.2" stroke-linecap="round"/><path d="M8 34c8-1 13-5 16-12-8 0-14 4-16 12Z" fill="#1f7a55"/><path d="M22 24c2-8 8-13 17-15-1 9-6 15-17 15Z" fill="#d6a84b"/><path d="M8 39h31" fill="none" stroke="#d6a84b" stroke-width="2.2" stroke-linecap="round"/></svg></div><div class="brand-copy"><h1 class="brand-name">Mi Progreso</h1><div class="brand-subtitle">Tu progreso, paso a paso</div></div></div></div>
   <div class="card hero"><div class="lbl">Peso actual</div><div class="big">${fmt(c)}<small> lb</small></div><div class="w">${l?'Último registro · '+fd(l.d):'Aún no hay registros'}</div>
   <div class="chips"><div><span>Peso inicial</span><b>${fmt(S.start)} lb</b></div><div><span>${lost>=0?'Libras perdidas':'Libras ganadas'}</span><b>${fmt(Math.abs(lost))} lb</b></div></div></div>
   ${tb()}
