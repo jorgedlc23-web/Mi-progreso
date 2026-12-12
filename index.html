@@ -82,7 +82,7 @@ nav button.on{color:var(--g)}nav button.on svg{stroke-width:2.4}nav svg{width:24
 <script>
 'use strict';
 const K='miProgreso.v1';
-const def=()=>({start:289,ft:5,inch:11,goals:[280,270,260],entries:[],achieved:[],skip:{}});
+const def=()=>({start:289,ft:5,inch:11,finalGoal:null,goals:[280,270,260],entries:[],achieved:[],skip:{}});
 const $=s=>document.querySelector(s);
 const pad=n=>String(n).padStart(2,'0');
 const ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -112,6 +112,7 @@ function norm(o){
   if(!o||!Array.isArray(o.entries))return null;
   const n=def(),ok=v=>typeof v==='number'&&isFinite(v)&&v>=50&&v<=1000;
   if(ok(o.start))n.start=o.start;
+  if(ok(o.finalGoal))n.finalGoal=o.finalGoal;
   if(o.ft>=3&&o.ft<=8)n.ft=+o.ft;
   if(o.inch>=0&&o.inch<12)n.inch=+o.inch;
   const m={};o.entries.forEach(e=>{if(e&&RE.test(e.d)&&ok(e.w))m[e.d]=e.w});
@@ -156,6 +157,7 @@ function vHome(){
   <div class="card hero"><div class="lbl">Peso actual</div><div class="big">${fmt(c)}<small> lb</small></div><div class="w">${l?'Último registro · '+fd(l.d):'Aún no hay registros'}</div>
   <div class="chips"><div><span>Peso inicial</span><b>${fmt(S.start)} lb</b></div><div><span>${lost>=0?'Libras perdidas':'Libras ganadas'}</span><b>${fmt(Math.abs(lost))} lb</b></div></div></div>
   ${tb()}
+  ${S.finalGoal!=null?(()=>{const fp=Math.max(0,Math.min(100,(S.start-c)/(S.start-S.finalGoal)*100||0));return `<div class="card"><div class="lbl">Objetivo final</div><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:32px">${gf(S.finalGoal)} lb</b><b>${fmt(fp,0)}%</b></div><div class="bar"><i style="width:${fp}%"></i></div><div class="lbl">${c<=S.finalGoal?'¡Objetivo alcanzado!':'Te faltan <b style="color:var(--tx)">'+fmt(c-S.finalGoal)+' lb</b> para tu objetivo final'}</div></div>`})():`<div class="card"><div class="lbl">Todavía no has definido tu peso objetivo final.</div><button class="s" onclick="go('cfg')">Configurar objetivo final</button></div>`}
   <div class="card goalc">${nx!=null?`${ring(p)}<div><div class="lbl">Próxima meta</div><b style="font-size:34px;letter-spacing:-1px">${gf(nx)} lb</b><div class="lbl">Te faltan <b style="color:var(--tx)">${fmt(c-nx)} lb</b></div></div>`:`<div class="empty" style="padding:6px 0;width:100%"><div style="font-size:40px">🎉</div><b>¡Alcanzaste todas tus metas!</b><div class="lbl">Agrega una nueva en Metas.</div></div>`}</div>
   <div class="card"><h2>Evolución</h2><div class="lbl" id="rd" style="min-height:50px">Toca la gráfica para ver cada punto</div>${homeChart()}</div>
   <button class="p" onclick="fdv=today();go('reg')">${S.entries.some(x=>x.d===today())?'Actualizar peso de hoy':'Registrar peso de hoy'}</button>`;
@@ -241,6 +243,7 @@ function vStats(){
 function vCfg(){
   return `<div class="top"><h1>Ajustes</h1></div>
   <div class="card"><h2>Mis datos</h2><label style="margin-top:0">Peso inicial (lb)</label><input type="text" inputmode="decimal" id="cs" value="${S.start}">
+  <label>Peso objetivo final (lb)</label><input type="text" inputmode="decimal" id="cgoal" placeholder="Ej. 200" value="${S.finalGoal??''}"><div class="note">Puedes cambiarlo cuando quieras. Déjalo vacío si todavía no has decidido.</div>
   <div class="row"><div><label>Estatura (pies)</label><input type="text" inputmode="numeric" id="cft" value="${S.ft}"></div><div><label>Pulgadas</label><input type="text" inputmode="numeric" id="cin" value="${S.inch}"></div></div>
   <button class="p" onclick="saveCfg()">Guardar cambios</button></div>
   <div class="card"><h2>Copia de seguridad</h2><div class="lbl">Descarga todos tus datos o restaura una copia anterior.</div>
@@ -286,9 +289,10 @@ function undoG(g){
     save();render();toast('Logro deshecho: la meta volvió a pendiente');
   });
 }
-function saveCfg(){const s=num($('#cs').value),ft=parseInt($('#cft').value),i=parseInt($('#cin').value);
-  if(!okW(s)||!(ft>=3&&ft<=8)||!(i>=0&&i<12))return toast('Revisa los datos ingresados');
-  S.start=s;S.ft=ft;S.inch=i;if(save()){toast('Cambios guardados ✓');go('home')}}
+function saveCfg(){const s=num($('#cs').value),rawGoal=$('#cgoal').value.trim(),g=rawGoal===''?null:num(rawGoal),ft=parseInt($('#cft').value),i=parseInt($('#cin').value);
+  if(!okW(s)||(g!==null&&!okW(g))||!(ft>=3&&ft<=8)||!(i>=0&&i<12))return toast('Revisa los datos ingresados');
+  if(g!==null&&g>=s)return toast('El objetivo final debe ser menor que tu peso inicial');
+  S.start=s;S.finalGoal=g;S.ft=ft;S.inch=i;if(save()){toast('Cambios guardados ✓');go('home')}}
 async function exp(){
   const txt=JSON.stringify({app:'MiProgreso',version:1,exportado:new Date().toISOString(),data:S},null,1),name='mi-progreso-'+today()+'.json';
   try{const dl=window.claude&&await claude.use('downloads');if(dl){await dl.save({filename:name,data:new Blob([txt],{type:'application/json'})});return}}catch(e){if(e&&e.code==='declined')return}
